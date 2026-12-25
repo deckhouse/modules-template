@@ -1,4 +1,6 @@
-{{- if eq (include "helm_lib_module_gateway_enabled" .) "true" }}
+{{- if and
+      .Values.global.modules.publicDomainTemplate
+      (eq (include "helm_lib_module_gateway_enabled" .) "true") }}
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -19,6 +21,7 @@ spec:
     - backendRefs:
         - name: echoserver
           port: 80
+{{- if include "helm_lib_module_https_route_tls_enabled" . }}
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -45,4 +48,5 @@ spec:
     - path:
         type: PathPrefix
         value: /
+{{- end }}
 {{- end }}

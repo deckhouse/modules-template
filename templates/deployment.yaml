@@ -1,3 +1,8 @@
+{{- define "echoserver_resources" }}
+cpu: 10m
+memory: 10Mi
+{{- end }}
+
 {{- if (.Values.global.enabledModules | has "vertical-pod-autoscaler") }}
 ---
 apiVersion: autoscaling.k8s.io/v1
@@ -17,8 +22,7 @@ spec:
     containerPolicies:
       - containerName: "echoserver"
         minAllowed:
-          cpu: 10m
-          memory: 10Mi
+          {{- include "echoserver_resources" . | nindent 10 }}
         maxAllowed:
           cpu: 50m
           memory: 50Mi
@@ -75,6 +79,7 @@ spec:
           resources:
             requests:
               {{- include "helm_lib_module_ephemeral_storage_only_logs" . | nindent 14 }}
+              {{- include "echoserver_resources" . | nindent 14 }}
           {{- include "helm_lib_module_container_security_context_run_as_user_deckhouse_pss_restricted" . | nindent 10 }}
           {{- "readOnlyRootFilesystem: true" | nindent 12 }}
       {{- include "helm_lib_module_pod_security_context_run_as_user_deckhouse" . | nindent 6 }}

@@ -1,0 +1,19 @@
+# dmt render . --matrix --matrix-limit 100 --scenarios .github/dmt-scenarios.yaml --require-coverage -o ./build
+scenarios:
+  - name: internal-only
+    values:
+      global:
+        modules:
+          ingress:
+            enabled: false
+          gatewayAPI:
+            enabled: false
+  - name: without-vpa
+    omitDefaultAPIs: true
+    apiVersions:
+      - cert-manager.io/v1
+      - gateway.networking.k8s.io/v1/Gateway
+      - gateway.networking.k8s.io/v1/HTTPRoute
+      - gateway.networking.k8s.io/v1/ListenerSet
+  - name: without-registry
+    delete: [echoserver.registry]
