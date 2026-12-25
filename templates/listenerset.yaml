@@ -1,4 +1,8 @@
-{{- if eq (include "helm_lib_module_gateway_enabled" .) "true" }}
+{{- if and
+      .Values.global.modules.publicDomainTemplate
+      (eq (include "helm_lib_module_gateway_enabled" .) "true") }}
+{{- $gateway := dict }}
+{{- include "helm_lib_module_gateway" (list . $gateway) }}
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: ListenerSet
@@ -7,7 +11,13 @@ metadata:
   namespace: {{ .Chart.Name }}
   {{- include "helm_lib_module_labels" (list . (dict "app" "echoserver")) | nindent 2 }}
 spec:
+  parentRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: {{ $gateway.name }}
+    namespace: {{ $gateway.namespace }}
   listeners:
+  {{- if include "helm_lib_module_https_route_tls_enabled" . }}
   - allowedRoutes:
       namespaces:
         from: Same
@@ -29,4 +39,13 @@ spec:
     name: echoserver-redirect
     port: 80
     protocol: HTTP
+  {{- else }}
+  - allowedRoutes:
+      namespaces:
+        from: Same
+    hostname: {{ include "helm_lib_module_public_domain" (list . "echoserver") }}
+    name: echoserver
+    port: 80
+    protocol: HTTP
+  {{- end }}
 {{- end }}

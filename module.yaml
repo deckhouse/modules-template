@@ -5,7 +5,7 @@ weight: 960
 requirements:
     deckhouse: ">= 1.71"
 subsystems:
-  - chore
+  - cluster
 namespace: echoserver
 descriptions:
   en: A simple echoserver for demo purposes.

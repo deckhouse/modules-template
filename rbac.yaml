@@ -1,0 +1,5 @@
+apiVersion: rbac.deckhouse.io/v1alpha1
+resources:
+  - group: example.io
+    resource: golangs
+    noAccess: The demo hook reads cluster-wide Golang objects. Echoserver users only need the resulting version list.
